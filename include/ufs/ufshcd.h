@@ -1288,6 +1288,8 @@ struct ufs_hba {
 
 	atomic_t dme_qos_notification;
 	struct kernfs_node *dme_qos_sysfs_handle;
+	/* OPP rate dropped in ufshcd_suspend(), restored in ufshcd_resume() */
+	unsigned long opp_suspend_freq;
 
 	u32 vcc_off_delay_us;
 
