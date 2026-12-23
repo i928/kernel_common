@@ -111,8 +111,8 @@ CONFIG_USB_CONFIGFS_NCM=y
 # CONFIG_USB_DUMMY_HCD is not set
 # Display, GPU, touch
 CONFIG_DRM=y
-CONFIG_DRM_MSM=y
-CONFIG_DRM_PANEL_SAMSUNG_S6E3HA8=y
+CONFIG_DRM_MSM=m
+CONFIG_DRM_PANEL_SAMSUNG_S6E3HA8=m
 CONFIG_TOUCHSCREEN_S6SY761=y
 # Remote processors and radios (stage 2; built now so that the config stays the same)
 CONFIG_QRTR=y
