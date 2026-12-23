@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Bring-up only: keep the boot loader's picture, no display driver and no GPU */
+
+#include "sdm845-google-crosshatch.dts"
+
+&dispcc {
+	status = "disabled";
+};
+
+&gmu {
+	status = "disabled";
+};
+
+&gpu {
+	status = "disabled";
+};
+
+&mdss {
+	status = "disabled";
+};
