@@ -424,6 +424,11 @@ s6e3ha8_create_backlight(struct mipi_dsi_device *dsi)
 					      &s6e3ha8_bl_ops, &props);
 }
 
+static void s6e3ha8_panel_remove_action(void *panel)
+{
+	drm_panel_remove(panel);
+}
+
 static int s6e3ha8_probe(struct mipi_dsi_device *dsi)
 {
 	struct device *dev = &dsi->dev;
@@ -473,7 +478,9 @@ static int s6e3ha8_probe(struct mipi_dsi_device *dsi)
 					     "Failed to create backlight\n");
 	}
 
-	ret = devm_drm_panel_add(dev, &priv->panel);
+	/* 6.18 has no devm_drm_panel_add() yet */
+	drm_panel_add(&priv->panel);
+	ret = devm_add_action_or_reset(dev, s6e3ha8_panel_remove_action, &priv->panel);
 	if (ret)
 		return ret;
 
