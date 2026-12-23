@@ -911,7 +911,7 @@ done:
 err_deconfig:
 	ipa_deconfig(ipa);
 err_power_put:
-	pm_runtime_put_noidle(dev);
+	pm_runtime_put_sync_suspend(dev);
 	ipa_smp2p_exit(ipa);
 err_table_exit:
 	ipa_table_exit(ipa);
