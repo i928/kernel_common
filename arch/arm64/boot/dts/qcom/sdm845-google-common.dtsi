@@ -86,6 +86,16 @@
 			no-map;
 		};
 
+		ramoops@a1810000 {
+			compatible = "ramoops";
+			reg = <0 0xa1810000 0 0x200000>;
+			no-map;
+
+			record-size = <0x20000>;
+			console-size = <0x100000>;
+			pmsg-size = <0x80000>;
+		};
+
 		rmtfs_mem: rmtfs-region@f2700000 {
 			compatible = "qcom,rmtfs-mem";
 			reg = <0 0xf2700000 0 0x202000>;
