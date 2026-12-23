@@ -107,6 +107,12 @@ static const struct clk_parent_data disp_cc_parent_data_4[] = {
 };
 
 /* Return the HW recalc rate for idle use case */
+/*
+ * The clocks of the DSI0 link come from the PLL in the DSI PHY. The boot loader
+ * leaves them on. If clk_sync_state() held them, the PLL would count as in use
+ * all the time, and would not be started again after the display driver has
+ * reset the PHY. Hence CLK_DONT_HOLD_STATE on all of them.
+ */
 static struct clk_rcg2 disp_cc_mdss_byte0_clk_src = {
 	.cmd_rcgr = 0x20d0,
 	.mnd_width = 0,
@@ -116,7 +122,7 @@ static struct clk_rcg2 disp_cc_mdss_byte0_clk_src = {
 		.name = "disp_cc_mdss_byte0_clk_src",
 		.parent_data = disp_cc_parent_data_0,
 		.num_parents = ARRAY_SIZE(disp_cc_parent_data_0),
-		.flags = CLK_SET_RATE_PARENT,
+		.flags = CLK_SET_RATE_PARENT | CLK_DONT_HOLD_STATE,
 		.ops = &clk_byte2_ops,
 	},
 };
@@ -281,7 +287,7 @@ static struct clk_rcg2 disp_cc_mdss_pclk0_clk_src = {
 		.name = "disp_cc_mdss_pclk0_clk_src",
 		.parent_data = disp_cc_parent_data_4,
 		.num_parents = ARRAY_SIZE(disp_cc_parent_data_4),
-		.flags = CLK_SET_RATE_PARENT | CLK_OPS_PARENT_ENABLE,
+		.flags = CLK_SET_RATE_PARENT | CLK_OPS_PARENT_ENABLE | CLK_DONT_HOLD_STATE,
 		.ops = &clk_pixel_ops,
 	},
 };
@@ -377,7 +383,7 @@ static struct clk_branch disp_cc_mdss_byte0_clk = {
 				&disp_cc_mdss_byte0_clk_src.clkr.hw,
 			},
 			.num_parents = 1,
-			.flags = CLK_SET_RATE_PARENT,
+			.flags = CLK_SET_RATE_PARENT | CLK_DONT_HOLD_STATE,
 			.ops = &clk_branch2_ops,
 		},
 	},
@@ -395,6 +401,7 @@ static struct clk_regmap_div disp_cc_mdss_byte0_div_clk_src = {
 				&disp_cc_mdss_byte0_clk_src.clkr.hw,
 			},
 			.num_parents = 1,
+			.flags = CLK_DONT_HOLD_STATE,
 			.ops = &clk_regmap_div_ops,
 		},
 	},
@@ -413,7 +420,7 @@ static struct clk_branch disp_cc_mdss_byte0_intf_clk = {
 				&disp_cc_mdss_byte0_div_clk_src.clkr.hw,
 			},
 			.num_parents = 1,
-			.flags = CLK_SET_RATE_PARENT,
+			.flags = CLK_SET_RATE_PARENT | CLK_DONT_HOLD_STATE,
 			.ops = &clk_branch2_ops,
 		},
 	},
@@ -666,7 +673,7 @@ static struct clk_branch disp_cc_mdss_pclk0_clk = {
 				&disp_cc_mdss_pclk0_clk_src.clkr.hw,
 			},
 			.num_parents = 1,
-			.flags = CLK_SET_RATE_PARENT,
+			.flags = CLK_SET_RATE_PARENT | CLK_DONT_HOLD_STATE,
 			.ops = &clk_branch2_ops,
 		},
 	},
