@@ -399,6 +399,37 @@
 	};
 };
 
+&i2c5 {
+	clock-frequency = <1000000>;
+
+	status = "okay";
+
+	/* Vibration motor */
+	haptics@43 {
+		compatible = "cirrus,cs40l20";
+		reg = <0x43>;
+
+		reset-gpios = <&tlmm 87 GPIO_ACTIVE_HIGH>;
+
+		pinctrl-0 = <&haptics_default>;
+		pinctrl-names = "default";
+
+		cirrus,boost-ind-nanohenry = <1000>;
+		cirrus,boost-cap-microfarad = <4>;
+		cirrus,boost-ipk-milliamp = <4500>;
+		cirrus,f0-default = <2514000>;		/* 153 Hz */
+		cirrus,f0-min = <2293760>;		/* 140 Hz */
+		cirrus,f0-max = <2703360>;		/* 165 Hz */
+		cirrus,redc-default = <327728>;		/* 15 Ohm */
+		cirrus,redc-min = <302112>;		/* 13.5 Ohm */
+		cirrus,redc-max = <369248>;		/* 16.5 Ohm */
+		cirrus,gpio1-rise-index = <5>;
+		cirrus,gpio1-fall-index = <4>;
+		cirrus,gpio1-fall-timeout = <47278>;	/* 985 ms */
+		cirrus,gpio1-mode = <2>;
+	};
+};
+
 &i2c12 {
 	clock-frequency = <400000>;
 
@@ -722,6 +753,13 @@
 			drive-strength = <2>;
 			bias-pull-up;
 		};
+	};
+
+	haptics_default: haptics-default-state {
+		pins = "gpio87";
+		function = "gpio";
+		drive-strength = <2>;
+		output-low;
 	};
 
 	touchscreen_default: touchscreen-default-state {

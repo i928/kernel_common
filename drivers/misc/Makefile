@@ -78,3 +78,5 @@ obj-y				+= amd-sbi/
 obj-$(CONFIG_MISC_RP1)		+= rp1/
 obj-$(CONFIG_PKVM_SMC_FILTER)	+= pkvm-smc/
 obj-$(CONFIG_PKVM_IOMMU_TEMPLATE)  += pkvm-iommu-temp/
+obj-$(CONFIG_CS40L2X_HAPTIC)	+= cs40l2x-haptic.o
+cs40l2x-haptic-y			:= cs40l2x.o cs40l2x-tables.o
