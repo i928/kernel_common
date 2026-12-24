@@ -214,6 +214,7 @@ static int lc89821x_open(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 
 static int lc89821x_close(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 {
+	pm_runtime_mark_last_busy(sd->dev);
 	pm_runtime_put_autosuspend(sd->dev);
 
 	return 0;
@@ -305,6 +306,12 @@ static int lc89821x_probe(struct i2c_client *client)
 
 	lc89821x->sd.entity.function = MEDIA_ENT_F_LENS;
 
+	/*
+	 * The calibration download fails if the chip is powered up again right
+	 * after a power down, so keep it on for a moment between two users.
+	 */
+	pm_runtime_set_autosuspend_delay(lc89821x->dev, 1000);
+	pm_runtime_use_autosuspend(lc89821x->dev);
 	pm_runtime_enable(lc89821x->dev);
 
 	ret = v4l2_async_register_subdev(&lc89821x->sd);
@@ -319,6 +326,7 @@ static int lc89821x_probe(struct i2c_client *client)
 	return 0;
 
 err_pm:
+	pm_runtime_dont_use_autosuspend(lc89821x->dev);
 	pm_runtime_disable(lc89821x->dev);
 	media_entity_cleanup(&lc89821x->sd.entity);
 err_free_handler:
@@ -341,6 +349,7 @@ static void lc89821x_remove(struct i2c_client *client)
 	 * Disable runtime PM. In case runtime PM is disabled in the kernel,
 	 * make sure to turn power off manually.
 	 */
+	pm_runtime_dont_use_autosuspend(dev);
 	pm_runtime_disable(dev);
 	if (!pm_runtime_status_suspended(dev))
 		lc89821x_power_off(lc89821x);
