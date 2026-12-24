@@ -6,6 +6,7 @@
 #ifndef _SNOC_H_
 #define _SNOC_H_
 
+#include <linux/completion.h>
 #include <linux/notifier.h>
 
 #include "hw.h"
@@ -79,6 +80,8 @@ struct ath10k_snoc {
 	size_t num_clks;
 	struct ath10k_qmi *qmi;
 	struct notifier_block nb;
+	/* Completed while the modem is not on its way down */
+	struct completion modem_off;
 	void *notifier;
 	unsigned long flags;
 	bool xo_cal_supported;
@@ -91,7 +94,10 @@ static inline struct ath10k_snoc *ath10k_snoc_priv(struct ath10k *ar)
 	return (struct ath10k_snoc *)ar->drv_priv;
 }
 
+#define ATH10K_SNOC_MODEM_OFF_TIMEOUT_HZ	(10 * HZ)
+
 int ath10k_snoc_fw_indication(struct ath10k *ar, u64 type);
+void ath10k_snoc_wait_modem_off(struct ath10k *ar);
 void ath10k_snoc_fw_crashed_dump(struct ath10k *ar);
 
 #endif /* _SNOC_H_ */

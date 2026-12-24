@@ -1493,6 +1493,19 @@ void ath10k_snoc_fw_crashed_dump(struct ath10k *ar)
 	mutex_unlock(&ar->dump_mutex);
 }
 
+/* When the whole modem goes down, its firmware keeps using the MSA memory until
+ * it is in reset.  Taking the memory away before that ends in an XPU violation,
+ * and the modem crashes again right after its restart.
+ */
+void ath10k_snoc_wait_modem_off(struct ath10k *ar)
+{
+	struct ath10k_snoc *ar_snoc = ath10k_snoc_priv(ar);
+
+	if (!wait_for_completion_timeout(&ar_snoc->modem_off,
+					 ATH10K_SNOC_MODEM_OFF_TIMEOUT_HZ))
+		ath10k_warn(ar, "timed out waiting for the modem to stop\n");
+}
+
 static int ath10k_snoc_modem_notify(struct notifier_block *nb, unsigned long action,
 				    void *data)
 {
@@ -1511,6 +1524,7 @@ static int ath10k_snoc_modem_notify(struct notifier_block *nb, unsigned long act
 		break;
 
 	case QCOM_SSR_BEFORE_SHUTDOWN:
+		reinit_completion(&ar_snoc->modem_off);
 		ath10k_dbg(ar, ATH10K_DBG_SNOC, "received modem %s event\n",
 			   notify_data->crashed ? "crashed" : "stopping");
 		if (!notify_data->crashed)
@@ -1521,6 +1535,7 @@ static int ath10k_snoc_modem_notify(struct notifier_block *nb, unsigned long act
 
 	case QCOM_SSR_AFTER_SHUTDOWN:
 		ath10k_dbg(ar, ATH10K_DBG_SNOC, "received modem offline event\n");
+		complete_all(&ar_snoc->modem_off);
 		break;
 
 	default:
@@ -1744,6 +1759,8 @@ static int ath10k_snoc_probe(struct platform_device *pdev)
 	ar_snoc->dev = pdev;
 	platform_set_drvdata(pdev, ar);
 	ar_snoc->ar = ar;
+	init_completion(&ar_snoc->modem_off);
+	complete_all(&ar_snoc->modem_off);
 	ar_snoc->ce.bus_ops = &ath10k_snoc_bus_ops;
 	ar->ce_priv = &ar_snoc->ce;
 	msa_size = drv_data->msa_size;
