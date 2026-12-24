@@ -227,20 +227,15 @@ void *qcom_mdt_read_metadata(const struct firmware *fw, size_t *data_len,
 }
 EXPORT_SYMBOL_GPL(qcom_mdt_read_metadata);
 
-/**
- * qcom_mdt_pas_init() - initialize PAS region for firmware loading
- * @dev:	device handle to associate resources with
- * @fw:		firmware object for the mdt file
- * @fw_name:	name of the firmware, for construction of segment file names
- * @pas_id:	PAS identifier
- * @mem_phys:	physical address of allocated memory region
- * @ctx:	PAS metadata context, to be released by caller
- *
- * Returns 0 on success, negative errno otherwise.
+/*
+ * With @mem_region set, the metadata goes to the start of the firmware region,
+ * and the segments overwrite it later. That memory has no cacheable alias.
  */
-int qcom_mdt_pas_init(struct device *dev, const struct firmware *fw,
-		      const char *fw_name, int pas_id, phys_addr_t mem_phys,
-		      struct qcom_scm_pas_metadata *ctx)
+static int __qcom_mdt_pas_init(struct device *dev, const struct firmware *fw,
+			       const char *fw_name, int pas_id,
+			       void *mem_region, phys_addr_t mem_phys,
+			       size_t mem_size,
+			       struct qcom_scm_pas_metadata *ctx)
 {
 	const struct elf32_phdr *phdrs;
 	const struct elf32_phdr *phdr;
@@ -282,7 +277,12 @@ int qcom_mdt_pas_init(struct device *dev, const struct firmware *fw,
 		goto out;
 	}
 
-	ret = qcom_scm_pas_init_image(pas_id, metadata, metadata_len, ctx);
+	if (mem_region && metadata_len <= mem_size && IS_ALIGNED(mem_phys, SZ_4K)) {
+		memcpy(mem_region, metadata, metadata_len);
+		ret = qcom_scm_pas_init_image_phys(pas_id, mem_phys);
+	} else {
+		ret = qcom_scm_pas_init_image(pas_id, metadata, metadata_len, ctx);
+	}
 	kfree(metadata);
 	if (ret) {
 		/* Invalid firmware metadata */
@@ -301,6 +301,24 @@ int qcom_mdt_pas_init(struct device *dev, const struct firmware *fw,
 
 out:
 	return ret;
+}
+
+/**
+ * qcom_mdt_pas_init() - initialize PAS region for firmware loading
+ * @dev:	device handle to associate resources with
+ * @fw:		firmware object for the mdt file
+ * @fw_name:	name of the firmware, for construction of segment file names
+ * @pas_id:	PAS identifier
+ * @mem_phys:	physical address of allocated memory region
+ * @ctx:	PAS metadata context, to be released by caller
+ *
+ * Returns 0 on success, negative errno otherwise.
+ */
+int qcom_mdt_pas_init(struct device *dev, const struct firmware *fw,
+		      const char *fw_name, int pas_id, phys_addr_t mem_phys,
+		      struct qcom_scm_pas_metadata *ctx)
+{
+	return __qcom_mdt_pas_init(dev, fw, fw_name, pas_id, NULL, mem_phys, 0, ctx);
 }
 EXPORT_SYMBOL_GPL(qcom_mdt_pas_init);
 
@@ -456,7 +474,8 @@ int qcom_mdt_load(struct device *dev, const struct firmware *fw,
 {
 	int ret;
 
-	ret = qcom_mdt_pas_init(dev, fw, firmware, pas_id, mem_phys, NULL);
+	ret = __qcom_mdt_pas_init(dev, fw, firmware, pas_id, mem_region,
+				  mem_phys, mem_size, NULL);
 	if (ret)
 		return ret;
 
