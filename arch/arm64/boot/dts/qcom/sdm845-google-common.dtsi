@@ -128,6 +128,10 @@
 		};
 	};
 
+	modem-smem {
+		compatible = "google,sdm845-modem-smem";
+	};
+
 	vph_pwr: regulator-vph-pwr {
 		compatible = "regulator-fixed";
 		regulator-name = "vph_pwr";

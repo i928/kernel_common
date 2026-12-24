@@ -219,6 +219,14 @@ config QCOM_SMSM
 	  Say yes here to support the Qualcomm Shared Memory State Machine.
 	  The state machine is represented by bits in shared memory.
 
+config GOOGLE_MODEM_SMEM
+	tristate "Board information for the Google Pixel 3 modem"
+	depends on QCOM_SMEM
+	help
+	  The modem firmware of the Pixel 3 and 3 XL selects its RF
+	  configuration from a record in shared memory. Without this driver
+	  the modem stays offline.
+
 config QCOM_SOCINFO
 	tristate "Qualcomm socinfo driver"
 	depends on QCOM_SMEM
