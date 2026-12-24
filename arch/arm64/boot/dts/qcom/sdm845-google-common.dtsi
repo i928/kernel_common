@@ -334,6 +334,13 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
+		/* Focus motor of the rear camera */
+		vreg_l22a_2p864: ldo22 {
+			regulator-min-microvolt = <2864000>;
+			regulator-max-microvolt = <2864000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
 		vreg_l24a_3p075: ldo24 {
 			regulator-min-microvolt = <3088000>;
 			regulator-max-microvolt = <3088000>;
@@ -488,6 +495,8 @@
 		rotation = <90>;
 		orientation = <1>;
 
+		lens-focus = <&rear_cam_actuator>;
+
 		port {
 			cam_rear_endpoint: endpoint {
 				data-lanes = <1 2 3 4>;
@@ -495,6 +504,15 @@
 				remote-endpoint = <&camss_endpoint0>;
 			};
 		};
+	};
+
+	rear_cam_actuator: actuator@72 {
+		compatible = "onnn,lc898219xi";
+		reg = <0x72>;
+
+		vdd-supply = <&vreg_l22a_2p864>;
+		vana-supply = <&camera_rear_avdd>;
+		vio-supply = <&vreg_lvs1_1p8>;
 	};
 };
 
