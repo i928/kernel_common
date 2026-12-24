@@ -128,6 +128,9 @@ CONFIG_QCOM_FASTRPC=y
 CONFIG_QCOM_APR=y
 # A module: loaded once the modem runs. Without a running modem the SoC hangs 1-2 s after the IPA starts
 CONFIG_QCOM_IPA=m
+# Mobile data channels on top of rmnet_ipa0
+CONFIG_NET_VENDOR_QUALCOMM=y
+CONFIG_RMNET=y
 CONFIG_RFKILL=y
 CONFIG_CFG80211=y
 CONFIG_MAC80211=y
