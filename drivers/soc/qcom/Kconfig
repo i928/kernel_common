@@ -219,6 +219,14 @@ config QCOM_SMSM
 	  Say yes here to support the Qualcomm Shared Memory State Machine.
 	  The state machine is represented by bits in shared memory.
 
+config QCOM_SMP2P_SLEEPSTATE
+	tristate "Qualcomm SMP2P sleep state"
+	depends on QCOM_SMP2P
+	select QCOM_SMEM_STATE
+	help
+	  Tells the sensor DSP over SMP2P whether the application processor
+	  is awake or suspended.
+
 config GOOGLE_MODEM_SMEM
 	tristate "Board information for the Google Pixel 3 modem"
 	depends on QCOM_SMEM

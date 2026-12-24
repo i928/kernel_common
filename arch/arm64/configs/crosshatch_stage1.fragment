@@ -133,6 +133,8 @@ CONFIG_NET_VENDOR_QUALCOMM=y
 CONFIG_RMNET=y
 # Board information for the modem, else it stays offline
 CONFIG_GOOGLE_MODEM_SMEM=y
+# Awake/asleep signal for the sensor DSP, else its firmware crashes
+CONFIG_QCOM_SMP2P_SLEEPSTATE=y
 CONFIG_RFKILL=y
 CONFIG_CFG80211=y
 CONFIG_MAC80211=y
