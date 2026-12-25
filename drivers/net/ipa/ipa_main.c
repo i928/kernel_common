@@ -11,7 +11,6 @@
 #include <linux/of.h>
 #include <linux/of_reserved_mem.h>
 #include <linux/platform_device.h>
-#include <linux/pm_qos.h>
 #include <linux/pm_runtime.h>
 #include <linux/types.h>
 
@@ -67,9 +66,6 @@
  * endpoint on the AP coupled with an RX endpoint on the modem; and another
  * RX endpoint on the AP receiving data from a TX endpoint on the modem.
  */
-
-/* CPU wakeup latency allowed while the GSI firmware starts (WFI only) */
-#define IPA_SETUP_LATENCY_US		100
 
 /* The name of the GSI firmware file relative to /lib/firmware */
 #define IPA_FW_PATH_DEFAULT	"ipa_fws.mdt"
@@ -789,7 +785,6 @@ out_self:
  */
 static int ipa_probe(struct platform_device *pdev)
 {
-	struct pm_qos_request qos = { };
 	struct device *dev = &pdev->dev;
 	struct ipa_interrupt *interrupt;
 	enum ipa_firmware_loader loader;
@@ -896,12 +891,6 @@ static int ipa_probe(struct platform_device *pdev)
 	if (loader == IPA_LOADER_MODEM)
 		goto done;
 
-	/* On the Pixel 3 the whole SoC hangs if the CPU cluster powers down
-	 * between the start of the GSI firmware and the end of setup.  Keep
-	 * the CPUs out of the deep idle states for that short time.
-	 */
-	cpu_latency_qos_add_request(&qos, IPA_SETUP_LATENCY_US);
-
 	if (loader == IPA_LOADER_SELF) {
 		/* The AP is loading GSI firmware; do so now */
 		ret = ipa_firmware_load(dev);
@@ -913,8 +902,6 @@ static int ipa_probe(struct platform_device *pdev)
 	ret = ipa_setup(ipa);
 	if (ret)
 		goto err_deconfig;
-
-	cpu_latency_qos_remove_request(&qos);
 done:
 	pm_runtime_mark_last_busy(dev);
 	(void)pm_runtime_put_autosuspend(dev);
@@ -922,7 +909,6 @@ done:
 	return 0;
 
 err_deconfig:
-	cpu_latency_qos_remove_request(&qos);
 	ipa_deconfig(ipa);
 err_power_put:
 	pm_runtime_put_sync_suspend(dev);
