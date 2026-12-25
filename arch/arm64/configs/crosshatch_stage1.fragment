@@ -126,7 +126,7 @@ CONFIG_QCOM_Q6V5_MSS=y
 CONFIG_QCOM_Q6V5_PAS=y
 CONFIG_QCOM_FASTRPC=y
 CONFIG_QCOM_APR=y
-# A module: loaded once the modem runs. Without a running modem the SoC hangs 1-2 s after the IPA starts
+# A module: needs its firmware. Load it BEFORE the modem starts, or the modem loops with an IPA assert after a restart
 CONFIG_QCOM_IPA=m
 # Mobile data channels on top of rmnet_ipa0
 CONFIG_NET_VENDOR_QUALCOMM=y
