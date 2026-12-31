@@ -214,10 +214,12 @@ static struct page **get_pages(struct drm_gem_object *obj)
 			return ptr;
 		}
 
-		/* For non-cached buffers, ensure the new pages are clean
-		 * because display controller, GPU, etc. are not coherent:
+		/* Ensure the new pages are clean because display controller,
+		 * GPU, etc. are not coherent.  This includes MSM_BO_CACHED: the
+		 * zeroes of the fresh pages may still sit in the CPU cache and
+		 * would be written back over what the GPU renders.
 		 */
-		if (msm_obj->flags & MSM_BO_WC)
+		if (msm_obj->flags & (MSM_BO_WC | MSM_BO_CACHED))
 			sync_for_device(msm_obj);
 
 		update_lru(obj);
@@ -243,7 +245,7 @@ static void put_pages(struct drm_gem_object *obj)
 			 * pages are clean because display controller,
 			 * GPU, etc. are not coherent:
 			 */
-			if (msm_obj->flags & MSM_BO_WC)
+			if (msm_obj->flags & (MSM_BO_WC | MSM_BO_CACHED))
 				sync_for_cpu(msm_obj);
 
 			sg_free_table(msm_obj->sgt);
