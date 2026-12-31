@@ -455,6 +455,13 @@ static int q6slim_set_channel_map(struct snd_soc_dai *dai,
 	struct q6afe_port_config *pcfg = &dai_data->port_config[dai->id];
 	int i;
 
+	if (tx_num > ARRAY_SIZE(pcfg->slim.ch_mapping) ||
+	    rx_num > ARRAY_SIZE(pcfg->slim.ch_mapping)) {
+		dev_err(dai->dev, "too many SLIMbus channels: tx %u, rx %u\n",
+			tx_num, rx_num);
+		return -EINVAL;
+	}
+
 	if (dai->id & 0x1) {
 		/* TX */
 		if (!tx_slot) {
