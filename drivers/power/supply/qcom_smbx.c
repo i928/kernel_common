@@ -738,6 +738,9 @@ static irqreturn_t smb_handle_usb_plugin(int irq, void *data)
 {
 	struct smb_chip *chip = data;
 
+	/* Time for the charger type detection and for a host to enumerate us */
+	pm_wakeup_event(chip->dev, 3000);
+
 	power_supply_changed(chip->chg_psy);
 
 	schedule_delayed_work(&chip->status_change_work,
